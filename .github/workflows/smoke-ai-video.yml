@@ -1,0 +1,38 @@
+name: smoke-ai-video
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: LTX-Video, repo: Lightricks/LTX-Video, lic: "Apache-2.0"}
+          - {id: Sana, repo: NVlabs/Sana, lic: "Apache-2.0"}
+          - {id: CogVideo, repo: zai-org/CogVideo, lic: "Apache-2.0"}
+          - {id: MuseTalk, repo: TMElyralab/MuseTalk, lic: "MIT"}
+          - {id: facefusion, repo: facefusion/facefusion, lic: "NOASSERTION"}
+          - {id: LiveTalking, repo: lipku/LiveTalking, lic: "Apache-2.0"}
+          - {id: TalkingHead, repo: met4citizen/TalkingHead, lic: "MIT"}
+          - {id: uLipSync, repo: hecomi/uLipSync, lic: "MIT"}
+          - {id: rhubarb-lip-sync, repo: DanielSWolf/rhubarb-lip-sync, lic: "NOASSERTION"}
+          - {id: OpenMontage, repo: OpenMontageInc/OpenMontage, lic: "AGPL-3.0"}
+          - {id: Open-Generative-AI, repo: Anil-matcha/Open-Generative-AI, lic: "MIT"}
+          - {id: CyberVerse, repo: Lynpoint/CyberVerse, lic: "GPL-3.0"}
+          - {id: livliv-player, repo: livliv-dev/player, lic: "Apache-2.0"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "ai-video"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-ai-video-${{ matrix.id }}
+          path: results/
