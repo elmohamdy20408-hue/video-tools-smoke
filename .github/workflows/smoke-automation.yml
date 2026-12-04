@@ -1,0 +1,31 @@
+name: smoke-automation
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: Adobe_Premiere_Pro_MCP, repo: hetpatel-11/Adobe_Premiere_Pro_MCP, lic: "MIT"}
+          - {id: davinci-resolve-mcp, repo: samuelgursky/davinci-resolve-mcp, lic: "MIT"}
+          - {id: capcut-mate, repo: Hommy-master/capcut-mate, lic: "Apache-2.0"}
+          - {id: video-autopilot-kit, repo: Hao0321/video-autopilot-kit, lic: "MIT"}
+          - {id: a-dove-is-dumb, repo: ignaciocastro/a-dove-is-dumb, lic: "BSD-2"}
+          - {id: claude-real-video, repo: HUANGCHIHHUNGLeo/claude-real-video, lic: "MIT"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "automation"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-automation-${{ matrix.id }}
+          path: results/
