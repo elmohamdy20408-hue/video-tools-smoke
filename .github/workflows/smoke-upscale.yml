@@ -1,0 +1,28 @@
+name: smoke-upscale
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: Real-ESRGAN, repo: xinntao/Real-ESRGAN, lic: "BSD-3"}
+          - {id: RIFE, repo: hzwer/ECCV2022-RIFE, lic: "MIT"}
+          - {id: mmagic, repo: open-mmlab/mmagic, lic: "Apache-2.0"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "upscale"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-upscale-${{ matrix.id }}
+          path: results/
