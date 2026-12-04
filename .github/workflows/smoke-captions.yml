@@ -1,0 +1,31 @@
+name: smoke-captions
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: whisper-cpp, repo: ggml-org/whisper.cpp, lic: "MIT"}
+          - {id: faster-whisper, repo: SYSTRAN/faster-whisper, lic: "MIT"}
+          - {id: auto-subs, repo: tmoroney/auto-subs, lic: "MIT"}
+          - {id: edge-tts, repo: rany2/edge-tts, lic: "LGPL-3.0"}
+          - {id: StoryToolkitAI, repo: octimot/StoryToolkitAI, lic: "GPL-3.0"}
+          - {id: voice-pro, repo: abus-aikorea/voice-pro, lic: "GPL-3.0"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "captions"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-captions-${{ matrix.id }}
+          path: results/
