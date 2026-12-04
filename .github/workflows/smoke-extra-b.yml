@@ -1,0 +1,45 @@
+name: smoke-extra-b
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: HandBrake, repo: HandBrake/HandBrake, lic: "see repo", py: "3.11", pre: ""}
+          - {id: shutter-encoder, repo: paulpacifico/shutter-encoder, lic: "see repo", py: "3.11", pre: ""}
+          - {id: ffmpeg-webCLI, repo: tejaswigowda/ffmpeg-webCLI, lic: "see repo", py: "3.11", pre: ""}
+          - {id: libopenshot, repo: OpenShot/libopenshot, lic: "see repo", py: "3.11", pre: ""}
+          - {id: vfx-js, repo: fand/vfx-js, lic: "see repo", py: "3.11", pre: ""}
+          - {id: NTSCRT, repo: finnmckenty/NTSCRT, lic: "see repo", py: "3.11", pre: ""}
+          - {id: frei0r, repo: dyne/frei0r, lic: "see repo", py: "3.11", pre: ""}
+          - {id: MediaEditor, repo: opencodewin/MediaEditor, lic: "see repo", py: "3.11", pre: ""}
+          - {id: Datamosher-Pro, repo: Akascape/Datamosher-Pro, lic: "see repo", py: "3.11", pre: ""}
+          - {id: claude-video-effects, repo: Vibha-Ramprakash/claude-video-effects, lic: "see repo", py: "3.11", pre: ""}
+          - {id: CorridorKey-Runtime, repo: alexandremendoncaalvaro/CorridorKey-Runtime, lic: "see repo", py: "3.11", pre: ""}
+          - {id: claude-ai-music-skills, repo: bitwize-music-studio/claude-ai-music-skills, lic: "see repo", py: "3.11", pre: ""}
+          - {id: ComeCut, repo: juntaosun/ComeCut, lic: "see repo", py: "3.11", pre: ""}
+          - {id: video-talkcraft, repo: Vincentwei1021/video-talkcraft, lic: "see repo", py: "3.11", pre: ""}
+          - {id: motion-skills, repo: iart-ai/motion-skills, lic: "see repo", py: "3.11", pre: ""}
+          - {id: design-how, repo: arla6ka/design.how, lic: "see repo", py: "3.11", pre: ""}
+          - {id: opus-video-skills, repo: tuzhechen2005/opus-video-skills, lic: "see repo", py: "3.11", pre: ""}
+          - {id: vocaloid-style-mv-pipeline, repo: EGSECDA/vocaloid-style-mv-pipeline, lic: "see repo", py: "3.11", pre: ""}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.py }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        env:
+          PRE: ${{ matrix.pre }}
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "extra-b"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-extra-b-${{ matrix.id }}
+          path: results/
