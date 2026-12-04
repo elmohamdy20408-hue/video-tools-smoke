@@ -1,0 +1,36 @@
+name: smoke-cutting
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: moviepy, repo: Zulko/moviepy, lic: "MIT"}
+          - {id: pyscenedetect, repo: Breakthrough/PySceneDetect, lic: "BSD-3"}
+          - {id: ffmpeg, repo: FFmpeg/FFmpeg, lic: "LGPL/GPL"}
+          - {id: auto-editor, repo: WyattBlue/auto-editor, lic: "Unlicense"}
+          - {id: opentimelineio, repo: AcademySoftwareFoundation/OpenTimelineIO, lic: "Apache-2.0"}
+          - {id: concat, repo: jub0t/concat, lic: "AGPL-3.0"}
+          - {id: yt-dlp, repo: yt-dlp/yt-dlp, lic: "Unlicense"}
+          - {id: lossless-cut, repo: mifi/lossless-cut, lic: "GPL-2.0"}
+          - {id: autoclip, repo: zhouxiaoka/autoclip, lic: "MIT"}
+          - {id: VidBee, repo: nexmoe/VidBee, lic: "MIT"}
+          - {id: ffmpeg-skill, repo: kajisho5/ffmpeg-skill, lic: "MIT"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "cutting"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-cutting-${{ matrix.id }}
+          path: results/
