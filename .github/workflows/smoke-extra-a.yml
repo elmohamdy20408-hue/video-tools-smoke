@@ -1,0 +1,53 @@
+name: smoke-extra-a
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: obs-studio, repo: obsproject/obs-studio, lic: "see repo", py: "3.11", pre: ""}
+          - {id: mpv, repo: mpv-player/mpv, lic: "see repo", py: "3.11", pre: ""}
+          - {id: mcp-for-blender, repo: ahujasid/mcp-for-blender, lic: "see repo", py: "3.11", pre: ""}
+          - {id: dream-textures, repo: carson-katri/dream-textures, lic: "see repo", py: "3.11", pre: ""}
+          - {id: sverchok, repo: nortikin/sverchok, lic: "see repo", py: "3.11", pre: ""}
+          - {id: Blender-FLIP-Fluids, repo: rlguy/Blender-FLIP-Fluids, lic: "see repo", py: "3.11", pre: ""}
+          - {id: MB-Lab, repo: animate1978/MB-Lab, lic: "see repo", py: "3.11", pre: ""}
+          - {id: fframes, repo: dmtrKovalenko/fframes, lic: "see repo", py: "3.11", pre: ""}
+          - {id: anything2explainer, repo: Vincentwei1021/anything2explainer, lic: "see repo", py: "3.11", pre: ""}
+          - {id: agent-video-toolkit, repo: digitalsamba/agent-video-toolkit, lic: "see repo", py: "3.11", pre: ""}
+          - {id: pixel2motion, repo: nolangz/pixel2motion, lic: "see repo", py: "3.11", pre: ""}
+          - {id: react-spring, repo: pmndrs/react-spring, lic: "see repo", py: "3.11", pre: ""}
+          - {id: bento, repo: nyblnet/bento, lic: "see repo", py: "3.11", pre: ""}
+          - {id: TTS, repo: coqui-ai/TTS, lic: "see repo", py: "3.11", pre: ""}
+          - {id: GPT-SoVITS, repo: RVC-Boss/GPT-SoVITS, lic: "see repo", py: "3.11", pre: ""}
+          - {id: ChatTTS, repo: 2noise/ChatTTS, lic: "see repo", py: "3.11", pre: ""}
+          - {id: CosyVoice, repo: FunAudioLLM/CosyVoice, lic: "see repo", py: "3.11", pre: ""}
+          - {id: thebookofshaders, repo: patriciogonzalezvivo/thebookofshaders, lic: "see repo", py: "3.11", pre: ""}
+          - {id: filters, repo: pixijs/filters, lic: "see repo", py: "3.11", pre: ""}
+          - {id: FunClip, repo: modelscope/FunClip, lic: "see repo", py: "3.11", pre: ""}
+          - {id: cli, repo: Gitruck/cli, lic: "see repo", py: "3.11", pre: ""}
+          - {id: autoclip_mvp, repo: zhouxiaoka/autoclip_mvp, lic: "see repo", py: "3.11", pre: ""}
+          - {id: vidgear, repo: abhiTronix/vidgear, lic: "see repo", py: "3.11", pre: ""}
+          - {id: cava, repo: karlstav/cava, lic: "see repo", py: "3.11", pre: ""}
+          - {id: shadergradient, repo: ruucm/shadergradient, lic: "see repo", py: "3.11", pre: ""}
+          - {id: blender-skills, repo: arjun988/blender-skills, lic: "see repo", py: "3.11", pre: ""}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.py }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        env:
+          PRE: ${{ matrix.pre }}
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "extra-a"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-extra-a-${{ matrix.id }}
+          path: results/
