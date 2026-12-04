@@ -1,0 +1,35 @@
+name: smoke-vfx-3d-masks
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: rembg, repo: danielgatis/rembg, lic: "MIT"}
+          - {id: BiRefNet, repo: ZhengPeng7/BiRefNet, lic: "MIT"}
+          - {id: DIS, repo: xuebinqin/DIS, lic: "Apache-2.0"}
+          - {id: background-removal-js, repo: imgly/background-removal-js, lic: "AGPL-3.0"}
+          - {id: CorridorKey2.0, repo: nikopueringer/CorridorKey2.0, lic: "NOASSERTION"}
+          - {id: MocapNET, repo: FORTH-ModelBasedTracker/MocapNET, lic: "NOASSERTION"}
+          - {id: openvdb, repo: AcademySoftwareFoundation/openvdb, lic: "Apache-2.0"}
+          - {id: sprite-glow, repo: elringus/sprite-glow, lic: "MIT"}
+          - {id: ntsc-rs, repo: ntsc-rs/ntsc-rs, lic: "NOASSERTION"}
+          - {id: pixelfx, repo: patch-gg/pixelfx, lic: "MIT"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "vfx-3d-masks"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-vfx-3d-masks-${{ matrix.id }}
+          path: results/
