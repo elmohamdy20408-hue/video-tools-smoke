@@ -1,0 +1,40 @@
+name: smoke-motion
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: manim, repo: ManimCommunity/manim, lic: "MIT"}
+          - {id: remotion, repo: remotion-dev/remotion, lic: "Remotion licence"}
+          - {id: hyperframes, repo: heygen-com/hyperframes, lic: "see repo"}
+          - {id: revideo, repo: redotvideo/revideo, lic: "MIT"}
+          - {id: Graphite, repo: GraphiteEditor/Graphite, lic: "Apache-2.0"}
+          - {id: motionity, repo: alyssaxuu/motionity, lic: "MIT"}
+          - {id: mojs, repo: mojs/mojs, lic: "MIT"}
+          - {id: nexrender, repo: inlife/nexrender, lic: "MIT"}
+          - {id: lottie-android, repo: airbnb/lottie-android, lic: "Apache-2.0"}
+          - {id: lottie-react, repo: Gamote/lottie-react, lic: "MIT"}
+          - {id: lottie-player, repo: LottieFiles/lottie-player, lic: "MIT"}
+          - {id: motion-design-skill, repo: LottieFiles/motion-design-skill, lic: "MIT"}
+          - {id: lottie-flutter, repo: xvrh/lottie-flutter, lic: "MIT"}
+          - {id: meteocons, repo: basmilius/meteocons, lic: "MIT"}
+          - {id: after-effects-mcp, repo: Dakkshin/after-effects-mcp, lic: "MIT"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "motion"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-motion-${{ matrix.id }}
+          path: results/
