@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -o pipefail
 # usage: ci.sh id repo licence category
 ID="$1"; REPO="$2"; LIC="$3"; CAT="$4"
 mkdir -p results work && cd work
@@ -49,7 +50,7 @@ import opentimelineio as o
 t=o.schema.Timeline(name='t');print(o.adapters.write_to_string(t,'otio_json')[:80])";;
   yt-dlp) pip install -q yt-dlp && yt-dlp --version && yt-dlp --simulate "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4";;
   rembg) sample; pip install -q "rembg[cpu,cli]" && rembg i sample.png out.png && test -s out.png;;
-  whisper-cpp) git clone -q --depth 1 https://github.com/ggml-org/whisper.cpp w && cd w && cmake -B build >/dev/null && cmake --build build -j2 --config Release >/dev/null && sh models/download-ggml-model.sh tiny.en >/dev/null && sample 2>/dev/null; ./build/bin/whisper-cli -m models/ggml-tiny.en.bin -f samples/jfk.wav -nt | tee o.txt; grep -qi "country" o.txt;;
+  whisper-cpp) git clone -q --depth 1 https://github.com/ggml-org/whisper.cpp w && cd w && cmake -B build >/dev/null && cmake --build build -j2 --config Release >/dev/null && sh models/download-ggml-model.sh tiny.en >/dev/null && ./build/bin/whisper-cli -m models/ggml-tiny.en.bin -f samples/jfk.wav -nt | tee o.txt; grep -qi "country" o.txt;;
   faster-whisper) sample; pip install -q faster-whisper && python -c "
 from faster_whisper import WhisperModel
 m=WhisperModel('tiny.en',compute_type='int8');s,_=m.transcribe('jfk.wav');t=' '.join(x.text for x in s);print(t);assert 'country' in t.lower()";;
@@ -78,5 +79,5 @@ LEVEL=install-build; [ -f "$RES/$ID.level" ] && LEVEL=functional
 STATUS=pass; [ $RC -ne 0 ] && STATUS=fail
 REASON=$(tail -6 "$LOG" | tr '\n"' ' ' | cut -c1-400)
 printf '{"id":"%s","category":"%s","repo":"%s","licence":"%s","level":"%s","status":"%s","exit":%s,"reason_tail":"%s"}\n' "$ID" "$CAT" "$REPO" "$LIC" "$LEVEL" "$STATUS" "$RC" "$REASON" > "$RES/$ID.json"
-echo "$ID $STATUS ($LEVEL)"; echo "| $ID | $CAT | $LEVEL | $STATUS |" >> "$GITHUB_STEP_SUMMARY"
+echo "$ID $STATUS ($LEVEL)"; echo "| $ID | $CAT | $LEVEL | $STATUS |" >> "$GITHUB_STEP_SUMMARY"; echo "reason: $(tail -4 "$LOG" | tr '|\n' '  ' | cut -c1-300)" >> "$GITHUB_STEP_SUMMARY"
 exit 0
