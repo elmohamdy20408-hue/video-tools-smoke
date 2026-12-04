@@ -1,0 +1,33 @@
+name: smoke-audio
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: demucs, repo: facebookresearch/demucs, lic: "MIT archived"}
+          - {id: DeepFilterNet, repo: Rikorose/DeepFilterNet, lic: "NOASSERTION"}
+          - {id: audioghost-ai, repo: 0x0funky/audioghost-ai, lic: "NOASSERTION"}
+          - {id: AuK, repo: Tencent-Hunyuan/AuK, lic: "NOASSERTION"}
+          - {id: asteroid, repo: asteroid-team/asteroid, lic: "MIT"}
+          - {id: voicefixer, repo: haoheliu/voicefixer, lic: "MIT"}
+          - {id: resemble-enhance, repo: resemble-ai/resemble-enhance, lic: "MIT"}
+          - {id: speechbrain, repo: speechbrain/speechbrain, lic: "Apache-2.0"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: run smoke test
+        run: bash ci.sh "${{ matrix.id }}" "${{ matrix.repo }}" "${{ matrix.lic }}" "audio"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-audio-${{ matrix.id }}
+          path: results/
